@@ -122,6 +122,50 @@ Response
 
 The system uses **WebSockets** to deliver notifications instantly to connected students. When a notification is created, it is stored in the database and simultaneously pushed to the student's active WebSocket connection. If the student is offline, the notification remains stored and is delivered when the student fetches notifications using the REST API.
 # Stage 2
+## Database Selection
+
+I would use **PostgreSQL** because the notification system stores structured data with clear relationships between students and notifications. PostgreSQL provides ACID compliance, indexing, transactions, and efficient querying for notification history.
+
+### Database Schema
+
+#### Students
+
+| Column | Type |
+|---------|------|
+| student_id | UUID (PK) |
+| name | VARCHAR |
+| email | VARCHAR |
+
+#### Notifications
+
+| Column | Type |
+|---------|------|
+| notification_id | UUID (PK) |
+| student_id | UUID (FK) |
+| notification_type | ENUM('Event','Result','Placement') |
+| title | VARCHAR |
+| message | TEXT |
+| status | ENUM('Unread','Read') |
+| created_at | TIMESTAMP |
+
+### Relationships
+
+- One student can have many notifications.
+- Each notification belongs to one student.
+
+### Potential Scaling Issues
+
+- Large number of notification records.
+- Slow retrieval of recent notifications.
+- High write throughput during placement seasons.
+
+### Optimizations
+
+- Index on `student_id`.
+- Index on `created_at`.
+- Composite index on `(student_id, created_at DESC)`.
+- Partition notifications table by month if data grows significantly.
+- Archive old notifications periodically.
 
 # Stage 3
 
