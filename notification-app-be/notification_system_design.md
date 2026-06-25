@@ -216,6 +216,70 @@ ORDER BY created_at DESC;
 - Retrieves placement notifications for a student efficiently while maintaining the required order.
 
 # Stage 4
+## Pagination Design
+
+### API
+
+**GET**
+
+```text
+/api/v1/notifications?studentId=12345&page=1&limit=10
+```
+
+### Request Parameters
+
+| Parameter | Description |
+|-----------|-------------|
+| studentId | Student whose notifications are requested |
+| page | Current page number |
+| limit | Number of notifications per page |
+
+### Response
+
+```json
+{
+  "page": 1,
+  "limit": 10,
+  "totalRecords": 250,
+  "totalPages": 25,
+  "notifications": [
+    {
+      "notificationId": "uuid",
+      "title": "Placement Drive",
+      "message": "Amazon hiring starts tomorrow.",
+      "status": "Unread",
+      "createdAt": "2026-06-25T10:00:00Z"
+    }
+  ]
+}
+```
+
+### Pagination Strategy
+
+- Use **LIMIT** and **OFFSET** in SQL.
+- Sort notifications by `created_at DESC` so the newest notifications appear first.
+- Return the total number of records and total pages for frontend navigation.
+
+### Example SQL
+
+```sql
+SELECT notification_id,
+       title,
+       message,
+       status,
+       created_at
+FROM notifications
+WHERE student_id = '12345'
+ORDER BY created_at DESC
+LIMIT 10 OFFSET 0;
+```
+
+### Benefits
+
+- Reduces database load.
+- Improves response time.
+- Avoids sending thousands of notifications in a single request.
+- Makes the API scalable for large datasets.
 
 # Stage 5
 
