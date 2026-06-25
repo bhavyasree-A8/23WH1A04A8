@@ -168,6 +168,52 @@ I would use **PostgreSQL** because the notification system stores structured dat
 - Archive old notifications periodically.
 
 # Stage 3
+## Slow Query Analysis
+
+### Query
+
+```sql
+SELECT *
+FROM notifications
+WHERE student_id = '12345'
+  AND notification_type = 'Placement'
+ORDER BY created_at DESC;
+```
+
+### Why the query may be slow
+
+- The query scans a large number of rows if indexes are missing.
+- Using `SELECT *` retrieves unnecessary columns.
+- Sorting by `created_at` without an index increases execution time.
+
+### Indexes to Improve Performance
+
+```sql
+CREATE INDEX idx_student_type_created
+ON notifications(student_id, notification_type, created_at DESC);
+```
+
+### Optimized Query
+
+```sql
+SELECT
+    notification_id,
+    title,
+    message,
+    notification_type,
+    status,
+    created_at
+FROM notifications
+WHERE student_id = '12345'
+  AND notification_type = 'Placement'
+ORDER BY created_at DESC;
+```
+
+### Why This Is Better
+
+- Uses a composite index.
+- Reads only the required columns instead of `SELECT *`.
+- Retrieves placement notifications for a student efficiently while maintaining the required order.
 
 # Stage 4
 
