@@ -282,5 +282,66 @@ LIMIT 10 OFFSET 0;
 - Makes the API scalable for large datasets.
 
 # Stage 5
+## Scalable Notification Architecture
+
+### High-Level Architecture
+
+```
+                 +----------------------+
+                 |      Client App      |
+                 +----------+-----------+
+                            |
+                     HTTPS / WebSocket
+                            |
+                     +------+------+
+                     | API Gateway |
+                     +------+------+
+                            |
+                  +---------+---------+
+                  | Notification API  |
+                  +---------+---------+
+                            |
+          +-----------------+-----------------+
+          |                                   |
+          v                                   v
+ +-------------------+              +------------------+
+ | PostgreSQL        |              | Message Queue    |
+ | Notifications DB  |              | (RabbitMQ/Kafka) |
+ +-------------------+              +--------+---------+
+                                             |
+                                             v
+                                  +----------------------+
+                                  | Notification Worker  |
+                                  +----------+-----------+
+                                             |
+                        +--------------------+--------------------+
+                        |                                         |
+                        v                                         v
+                Push Notifications                        Email/SMS Service
+```
+
+### Components
+
+- **API Gateway** – Receives client requests and routes them to the Notification API.
+- **Notification API** – Validates requests, stores notifications, and publishes events.
+- **PostgreSQL** – Stores notification records and status.
+- **Message Queue (RabbitMQ/Kafka)** – Processes notifications asynchronously.
+- **Notification Worker** – Consumes messages and sends notifications.
+- **Push/Email/SMS Services** – Deliver notifications through different channels.
+
+### Scalability Considerations
+
+- Deploy multiple Notification API instances behind a load balancer.
+- Use a message queue to prevent blocking API requests.
+- Cache frequently accessed data using Redis.
+- Partition the notifications table as data grows.
+- Monitor services using centralized logging and metrics.
+
+### Reliability
+
+- Retry failed notification deliveries.
+- Use dead-letter queues for failed messages.
+- Store delivery status for each notification.
+- Ensure idempotent processing to avoid duplicate notifications.
 
 # Stage 6
